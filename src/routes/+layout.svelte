@@ -5,8 +5,9 @@
 	import { ModeWatcher } from "mode-watcher";
 	import { registerShortcuts } from "$scripts/shortcuts.svelte.js";
 	import Header from "$components/Header.svelte";
-	import Updater from "$components/Updater.svelte";
 	import * as Tabs from "$lib/components/ui/tabs/index.js";
+
+	// KG FLC: the upstream auto-updater is removed so it can't replace this fork.
 
 	onMount(async () => {
 		await registerShortcuts();
@@ -22,5 +23,3 @@
 	<Header />
 	{@render children?.()}
 </Tabs.Root>
-
-<Updater />

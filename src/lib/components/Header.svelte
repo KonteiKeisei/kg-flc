@@ -19,10 +19,10 @@
 			class="flex items-center space-x-1"
 			onclick={() => open("https://foundry.ruleplaying.com/flc")}>
 			<img
-				src="/logo.svg"
-				alt="FLC"
+				src="/logo.png"
+				alt="KG FLC"
 				class="size-8" />
-			<h1 class="text-xl font-bold">FLC</h1>
+			<h1 class="text-xl font-bold">KG FLC</h1>
 
 			{#await getVersion() then version}
 				<Badge
