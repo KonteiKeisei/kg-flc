@@ -39,7 +39,7 @@ rand = "^0.10.2"
 
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 tauri-plugin-global-shortcut = "^2.3.2"
-tauri-plugin-updater = "^2.10.1"
+tauri-plugin-updater = "^2.12.0"
 tauri-plugin-window-state = "2"
 
 # Must match the webview2-com version tauri/wry use, so controller types line up.
