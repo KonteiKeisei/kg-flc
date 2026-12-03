@@ -1,7 +1,13 @@
-// KG FLC: injected into every Foundry window before page scripts run.
+// KLC: injected into every Foundry window before page scripts run.
 (() => {
 	if (window.__kgFlcInit) return;
 	window.__kgFlcInit = true;
+
+	// --- Request log ----------------------------------------------------------
+	// The browser only records a page's first 250 requests, and Foundry with many
+	// modules makes far more. KG Style Guard reads this log to say why a stylesheet
+	// failed, so raise the limit before the page requests anything.
+	performance.setResourceTimingBufferSize?.(5000);
 
 	// --- Exact camera/mic selection -------------------------------------------
 	// Foundry and LiveKit request the chosen device as a *preference*
@@ -28,12 +34,16 @@
 
 		const patched = async function getUserMedia(constraints) {
 			if (!constraints || typeof constraints !== "object") return original(constraints);
-			const pinned = { ...constraints, video: pin(constraints.video), audio: pin(constraints.audio) };
+			const pinned = {
+				...constraints,
+				video: pin(constraints.video),
+				audio: pin(constraints.audio)
+			};
 			try {
 				return await original(pinned);
 			} catch (err) {
 				if (err && (err.name === "OverconstrainedError" || err.name === "NotFoundError")) {
-					console.warn("[KG FLC] exact device unavailable, falling back", err);
+					console.warn("[KLC] exact device unavailable, falling back", err);
 					return original(constraints);
 				}
 				throw err;
@@ -41,7 +51,11 @@
 		};
 
 		try {
-			Object.defineProperty(md, "getUserMedia", { value: patched, configurable: true, writable: true });
+			Object.defineProperty(md, "getUserMedia", {
+				value: patched,
+				configurable: true,
+				writable: true
+			});
 		} catch {
 			md.getUserMedia = patched;
 		}

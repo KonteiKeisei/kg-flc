@@ -62,7 +62,7 @@
 
 <form class="grid gap-4 py-2">
 	<div class="grid gap-1.5">
-		<Label for="label">Label</Label>
+		<Label for="label">Name</Label>
 		<Input
 			id="label"
 			autocomplete="off"
@@ -138,7 +138,7 @@
 	<Button
 		type="submit"
 		onclick={onSubmit}
-		class="w-full">{mode === "add" ? "Add" : "Update"} Server</Button>
+		class="w-full">{mode === "add" ? "Add server" : "Save changes"}</Button>
 
 	{#if error}
 		<Alert.Root variant="destructive">

@@ -1,10 +1,10 @@
 [package]
-name = "flc"
-version = "8.0.0"
-description = "Foundry Lightweight Client"
-authors = ["phenomen"]
+name = "klc"
+version = "1.0.0"
+description = "Keisei Lightweight Client"
+authors = ["phenomen", "KonteiKeisei"]
 license = "MIT"
-repository = "@phenomen/flc"
+repository = "https://github.com/KonteiKeisei/kg-flc"
 edition = "2024"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
@@ -19,7 +19,7 @@ strip = true      # Ensures debug symbols are removed.
 # The `_lib` suffix may seem redundant but it is necessary
 # to make the lib name unique and wouldn't conflict with the bin name.
 # This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
-name = "flc_lib"
+name = "klc_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
@@ -39,8 +39,11 @@ rand = "^0.10.2"
 
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 tauri-plugin-global-shortcut = "^2.3.2"
+tauri-plugin-updater = "^2.10.1"
 tauri-plugin-window-state = "2"
 
 # Must match the webview2-com version tauri/wry use, so controller types line up.
 [target.'cfg(target_os = "windows")'.dependencies]
 webview2-com = "0.38"
+# The same windows version webview2-com uses (already in Cargo.lock): memory streams for cached replies.
+windows = { version = "0.61", features = ["Win32_System_Com", "Win32_UI_Shell"] }

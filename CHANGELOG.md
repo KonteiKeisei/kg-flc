@@ -1,5 +1,30 @@
 # CHANGELOG
 
+## KLC 1.0.0
+
+KG FLC is now KLC, the Keisei Lightweight Client. It replaces an installed FLC or KG FLC and keeps its servers, logins, settings and map cache.
+
+- **New look.** Orange neon on dark glass, with a matching light theme and a new logo. Servers you can join are lit, and offline ones are dim.
+- **Automatic update checks.** KLC looks for a new release when it opens and every six hours, and installs it when you click Update.
+- Each server has one Join button. Edit, copy address and delete are in its menu, and delete asks first.
+- Server status refreshes every minute.
+- Launch Server starts, stops and joins a server from its card, and says so when a server could not start.
+- The version, map cache, shortcuts and graphics check are in a bar at the bottom. Import, export and the theme are in the menu.
+
+The versions below are from before the rename. Up to 8.0.0 they are the original FLC by Phenomen.
+
+## 8.2.0 (KG FLC)
+
+- The map cache also keeps maps made or regenerated in KG Realms, not only maps that come with a module.
+- Foundry windows record up to 5000 requests instead of 250, so KG Style Guard can report why a stylesheet failed to load.
+
+## 8.1.0 (KG FLC)
+
+- **Map cache for KG Realms.** Realm map tiles are kept on this PC as you play and answered from disk after that, so the map loads from here instead of the server. No folder to choose, no download button, no reconnecting after a restart.
+- Tiles are stored by their checksum from KG Realms' map manifest and only kept once the checksum matches, so a map update can never show an old tile.
+- The cache lives in FLC's app data and persists across restarts and updates. Tiles unused for 60 days are removed when FLC starts, and the least recently used go first past 2 GB.
+- A Map cache button in the toolbar shows its size and clears it.
+
 ## 8.0.0
 
 - Import and Export for server lists.

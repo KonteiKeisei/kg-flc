@@ -1,69 +1,59 @@
-# Foundry Lightweight Client (FLC)
+<img src="static/logo.png" alt="KLC logo: an orange neon d20" width="120" />
 
-FLC is a lightweight desktop application for managing and connecting to Foundry Virtual Tabletop servers.
+# KLC (Keisei Lightweight Client)
 
-- **Website:** https://foundry.ruleplaying.com/flc
-- **Issues**: https://github.com/phenomen/flc/issues
-- **Changelog**: [CHANGELOG.md](CHANGELOG.md)
+KLC is a small Windows app for joining [Foundry Virtual Tabletop](https://foundryvtt.com/) servers. It opens each server in its own window, without a full web browser around it.
+
+KLC is a fork of [Foundry Lightweight Client (FLC)](https://github.com/phenomen/flc) by Phenomen, and most of what it does comes from there. It is not affiliated with Foundry Gaming LLC.
+
+## Install
+
+Download the `.msi` from the [latest release](https://github.com/KonteiKeisei/kg-flc/releases/latest) and run it.
+
+- Windows may say it does not recognise the app, because the installer has no paid Microsoft certificate. Choose **More info**, then **Run anyway**.
+- If FLC or KG FLC is installed, KLC replaces it and keeps your servers, logins and settings.
+
+KLC looks for a newer release when it opens and every six hours after that. It only installs one when you click **Update**.
 
 ## Features
 
-### Fast and Bloat-free
+- **Servers:** see which servers are online, their Foundry version, game system and player count, and join with one click. Import and export the list.
+- **Launch Server:** run a local Foundry server with Node.js and join it.
+- **Incognito:** join without keeping logins or other site data.
+- **Cameras and microphones:** the device chosen in Foundry is the one that is used. Chromium can otherwise swap a virtual camera for the physical one.
+- **Full speed in the background:** Foundry keeps running when its window is covered or minimized, for stream capture and second monitors.
+- **Window memory:** each Foundry window opens where you left it.
+- **Map cache:** map tiles from the KG Realms module are kept on your PC, so they load from there instead of the server.
 
-No browser bloat saves valuable resources. The entire app is just 5MB and uses 60% less RAM than Google Chrome.
-
-### Secure and Open-Source
-
-All your data is stored locally. No analytics and statistics are collected. Source code is available on GitHub.
-
-### High Compatibility
-
-Works with local servers, IPs, VPN, http and https URLs, and official Foundry VTT hosting providers.
-
-### Server Launcher
-
-NodeJS server is an efficient way to run local Foundry server. It requires significantly less resources than a standalone Electron-based client.
-
-## Installation
-
-Download the latest release for your platform from [GitHub Releases](https://github.com/phenomen/flc/releases) or [Website](https://foundry.ruleplaying.com/flc).
+Everything is stored on your PC, and KLC has no analytics.
 
 ## Development
 
-### Prerequisites
-
-- [Rust Toolchain](https://www.rust-lang.org/)
-- [Tauri Prerequisites](https://tauri.app/v1/guides/getting-started/prerequisites)
-
-### Setup
-
-1. Clone the repository:
+You need [Rust](https://www.rust-lang.org/), [Bun](https://bun.sh/) and the [Tauri prerequisites](https://tauri.app/start/prerequisites/).
 
 ```bash
-git clone https://github.com/phenomen/flc.git
-cd flc
+git clone https://github.com/KonteiKeisei/kg-flc.git
+cd kg-flc
+bun install
+bun run tauri dev
 ```
 
-2. Install dependencies:
+To work on the interface in a browser with sample data:
 
 ```bash
-pnpm install
+bun x vite dev --config preview/preview.config.js
 ```
 
-3. Run in development mode:
+Then open http://localhost:1425/__preview.
+
+Release builds are signed for the updater. Without the signing key, build with:
 
 ```bash
-pnpm tauri dev
+bun run tauri build --bundles msi --no-sign
 ```
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE.md) file for details.
+[MIT](LICENSE.md). The original FLC is copyright (c) 2024 Phenomen.
 
-## Acknowledgments
-
-- [Tauri](https://tauri.app/) - Rust-powered backend
-- [Svelte](https://svelte.dev/) - Frontend UI framework
-- [Tailwind CSS](https://tailwindcss.com/) - CSS framework
-- [shadcn-svelte](https://www.shadcn-svelte.com/) - UI components
-- [Lucide](https://lucide.dev/) - Icons
+Built with [Tauri](https://tauri.app/), [Svelte](https://svelte.dev/), [Tailwind CSS](https://tailwindcss.com/), [shadcn-svelte](https://www.shadcn-svelte.com/) and [Lucide](https://lucide.dev/).

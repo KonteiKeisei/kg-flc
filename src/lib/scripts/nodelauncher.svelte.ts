@@ -94,9 +94,15 @@ export async function launchNodeserver() {
 		await child.kill();
 	}
 
-	child = await command.spawn();
+	try {
+		child = await command.spawn();
+	} catch (error) {
+		child = undefined;
+		nodeStatus.value.status = `Could not start ${server.label}. Is Node.js installed? (${error})`;
+		return;
+	}
 
-	nodeStatus.value.status = `FOUNDRY VTT SERVER "${server.label}" STARTED`;
+	nodeStatus.value.status = `${server.label} started`;
 	nodeStatus.value.launched = true;
 }
 

@@ -2,7 +2,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 fn main() {
-    flc_lib::run()
+    klc_lib::run()
 }
 
 #[unsafe(no_mangle)]

@@ -1,55 +1,47 @@
 <script lang="ts">
-	import { getVersion } from "@tauri-apps/api/app";
-	import { open } from "@tauri-apps/plugin-shell";
+	import * as Tabs from "$ui/tabs/index.js";
 
-	import { Badge } from "$ui/badge/index.js";
-	import * as Tabs from "$lib/components/ui/tabs/index.js";
-	import * as Tooltip from "$lib/components/ui/tooltip/index.js";
-
-	import ToolbarLightSwitch from "$components/ToolbarLightSwitch.svelte";
-	import ToolbarWebGl from "$components/ToolbarWebGL.svelte";
-	import ToolbarControls from "$components/ToolbarControls.svelte";
+	import D20 from "$components/D20.svelte";
+	import MainMenu from "$components/MainMenu.svelte";
 	import ToolbarIncognito from "$components/ToolbarIncognito.svelte";
-	import ServerImportExport from "$components/ServerImportExport.svelte";
+
+	const TAB =
+		"px-4 data-active:bg-primary/15 data-active:text-foreground dark:data-active:bg-primary/15 dark:data-active:border-primary/50 data-active:border-primary/50 data-active:shadow-none!";
 </script>
 
-<header class="bg-background sticky top-0 z-10 w-full border-b">
-	<div class="container mx-auto flex w-full max-w-3xl items-center justify-between py-2">
-		<button
-			class="flex items-center space-x-1"
-			onclick={() => open("https://foundry.ruleplaying.com/flc")}>
-			<img
-				src="/logo.png"
-				alt="KG FLC"
-				class="size-8" />
-			<h1 class="text-xl font-bold">KG FLC</h1>
+<header class="bg-background border-b">
+	<div class="mx-auto grid h-18 max-w-3xl grid-cols-[1fr_auto_1fr] items-center gap-4 px-5">
+		<div
+			class="flex items-center gap-2.5"
+			title="Keisei Lightweight Client">
+			<!-- The logo's die, drawn: its artwork is too fine to read this small. -->
+			<D20
+				strokeWidth={20}
+				class="neon text-primary h-12 w-10.5">
+				<text
+					x="620"
+					y="664"
+					text-anchor="middle"
+					font-size="140"
+					font-weight="700"
+					stroke="none"
+					class="fill-foreground">KG</text>
+			</D20>
+			<h1 class="text-foreground text-xl font-semibold tracking-[0.14em]">KLC</h1>
+		</div>
 
-			{#await getVersion() then version}
-				<Badge
-					variant="outline"
-					class="font-mono">
-					{version}
-				</Badge>
-			{/await}
-		</button>
-
-		<Tabs.List>
+		<Tabs.List class="h-10! border bg-transparent p-1">
 			<Tabs.Trigger
 				value="join"
-				class="w-48">Join Server</Tabs.Trigger>
+				class={TAB}>Join Server</Tabs.Trigger>
 			<Tabs.Trigger
 				value="launch"
-				class="w-48">Launch Server</Tabs.Trigger>
+				class={TAB}>Launch Server</Tabs.Trigger>
 		</Tabs.List>
 
-		<div class="flex items-center space-x-2">
-			<Tooltip.Provider>
-				<ToolbarIncognito />
-				<ServerImportExport />
-				<ToolbarLightSwitch />
-				<ToolbarControls />
-				<ToolbarWebGl />
-			</Tooltip.Provider>
+		<div class="flex items-center justify-end gap-1">
+			<ToolbarIncognito />
+			<MainMenu />
 		</div>
 	</div>
 </header>

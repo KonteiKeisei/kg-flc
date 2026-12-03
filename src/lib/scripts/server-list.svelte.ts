@@ -37,7 +37,7 @@ export function validateServerList(value: unknown): ImportResult {
 	if (!result.success) {
 		return {
 			success: false,
-			error: `This file is not a valid FLC server list.\n\n${z.prettifyError(result.error)}`
+			error: `This file is not a valid KLC server list.\n\n${z.prettifyError(result.error)}`
 		};
 	}
 
@@ -106,7 +106,7 @@ function withJsonExtension(path: string) {
 export async function exportServerList(): Promise<ExportResult> {
 	try {
 		const path = await save({
-			defaultPath: "flc-servers.json",
+			defaultPath: "klc-servers.json",
 			filters: [{ name: "JSON", extensions: ["json"] }]
 		});
 

@@ -2,23 +2,17 @@
 	import ServerGrid from "$components/ServerGrid.svelte";
 	import NodeserverGrid from "$components/NodeserverGrid.svelte";
 	import NodeserverLauncher from "$components/NodeserverLauncher.svelte";
-	import * as Tabs from "$lib/components/ui/tabs/index.js";
-	import ServerAdd from "$components/ServerAdd.svelte";
-	import NodeserverAdd from "$components/NodeserverAdd.svelte";
+	import * as Tabs from "$ui/tabs/index.js";
 </script>
 
-<main class="container mx-auto grid max-w-3xl gap-2 py-2">
-	<Tabs.Content
-		value="join"
-		class="space-y-4">
-		<ServerAdd />
+<main class="mx-auto w-full max-w-3xl px-5 py-6">
+	<Tabs.Content value="join">
 		<ServerGrid />
 	</Tabs.Content>
 	<Tabs.Content
 		value="launch"
 		class="space-y-4">
-		<NodeserverAdd />
-		<NodeserverLauncher />
 		<NodeserverGrid />
+		<NodeserverLauncher />
 	</Tabs.Content>
 </main>

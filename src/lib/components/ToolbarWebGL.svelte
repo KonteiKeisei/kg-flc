@@ -1,57 +1,35 @@
 <script lang="ts">
-	import * as Tooltip from "$lib/components/ui/tooltip/index.js";
-	import { buttonVariants } from "$ui/button/index.js";
-	import { cn } from "$lib/utils.js";
-
-	import { CpuIcon } from "@lucide/svelte";
-
-	let glEnabled = $state(false);
-	let highPerf = $state(false);
+	import * as Popover from "$ui/popover/index.js";
 
 	function checkWebGL() {
-		let canvas = document.createElement("canvas");
-
-		let gl = canvas.getContext("webgl2", {
+		const gl = document.createElement("canvas").getContext("webgl2", {
 			powerPreference: "high-performance"
 		});
-
-		if (gl) {
-			glEnabled = true;
-			if (gl.getContextAttributes()?.powerPreference === "high-performance") highPerf = true;
-		}
+		return {
+			webgl: !!gl,
+			fast: gl?.getContextAttributes()?.powerPreference === "high-performance"
+		};
 	}
 
-	checkWebGL();
+	const { webgl, fast } = checkWebGL();
 </script>
 
-<Tooltip.Root>
-	<Tooltip.Trigger>
-		<div
-			class={cn(
-				buttonVariants({ variant: "ghost", size: "icon", class: "hover:cursor-help" }),
-				" text-lime-600 hover:text-lime-500",
-				!glEnabled && !highPerf && "border-destructive text-destructive hover:text-destructive"
-			)}>
-			<CpuIcon class="block size-5" />
-		</div>
-	</Tooltip.Trigger>
-	<Tooltip.Content>
-		<div class="grid gap-2 text-center">
-			<span>
-				{#if glEnabled}
-					WebGL2 is available.
-				{:else}
-					WebGL2 is not available.
-				{/if}
-			</span>
-
-			<span>
-				{#if highPerf}
-					High-performance GPU is available.
-				{:else}
-					High-performance GPU is not available.
-				{/if}
-			</span>
-		</div>
-	</Tooltip.Content>
-</Tooltip.Root>
+<Popover.Root>
+	<Popover.Trigger class="status-button">
+		<span class={["size-2 rounded-full", webgl ? "bg-online" : "bg-destructive"]}></span>
+		{webgl ? "Graphics OK" : "No 3D graphics"}
+	</Popover.Trigger>
+	<Popover.Content
+		class="w-72 text-sm"
+		align="end">
+		<p class="font-semibold">Graphics</p>
+		<p>
+			{webgl
+				? "WebGL2 is available, so Foundry can draw its scenes."
+				: "WebGL2 is not available, so Foundry can't draw its scenes. Update your graphics driver."}
+		</p>
+		<p class="text-muted-foreground">
+			High-performance GPU: {fast ? "available" : "not available"}
+		</p>
+	</Popover.Content>
+</Popover.Root>

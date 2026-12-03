@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta
+			name="viewport"
+			content="width=device-width, initial-scale=1" />
+		<title>KLC design preview</title>
+		<style>
+			body {
+				margin: 0;
+				padding: 16px;
+				background: #55585c;
+				color: #fff;
+				font:
+					14px "Segoe UI",
+					sans-serif;
+			}
+			nav {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 6px;
+				margin-bottom: 14px;
+			}
+			nav button {
+				padding: 6px 12px;
+				border: 1px solid #8a8e93;
+				border-radius: 6px;
+				background: transparent;
+				color: inherit;
+				font: inherit;
+				cursor: pointer;
+			}
+			nav button[aria-pressed="true"] {
+				background: #fff;
+				color: #222;
+			}
+			.window {
+				width: 800px;
+				overflow: hidden;
+				border-radius: 8px;
+				box-shadow: 0 12px 40px #0008;
+			}
+			.titlebar {
+				display: flex;
+				align-items: center;
+				gap: 8px;
+				height: 32px;
+				padding: 0 12px;
+				background: #202020;
+				font-size: 12px;
+			}
+			.titlebar img {
+				width: 16px;
+			}
+			iframe {
+				display: block;
+				width: 800px;
+				height: 650px;
+				border: 0;
+			}
+		</style>
+	</head>
+	<body>
+		<nav aria-label="Sample situations">
+			<button data-scene="one">One server</button>
+			<button data-scene="many">Several servers</button>
+			<button data-scene="empty">No servers yet</button>
+			<button data-scene="update">Update available</button>
+		</nav>
+		<div class="window">
+			<div class="titlebar">
+				<img
+					src="/favicon.png"
+					alt="" />KLC
+			</div>
+			<iframe title="KLC"></iframe>
+		</div>
+		<script>
+			const frame = document.querySelector("iframe");
+			const buttons = [...document.querySelectorAll("nav button")];
+			function show(scene) {
+				frame.src = `/?scene=${scene}`;
+				for (const b of buttons) b.setAttribute("aria-pressed", b.dataset.scene === scene);
+				history.replaceState(null, "", `#${scene}`);
+			}
+			for (const b of buttons) b.addEventListener("click", () => show(b.dataset.scene));
+			show(location.hash.slice(1) || "one");
+		</script>
+	</body>
+</html>

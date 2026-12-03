@@ -26,7 +26,7 @@
 
 <form class="grid gap-4 py-2">
 	<div class="grid gap-1.5">
-		<Label for="label">Label</Label>
+		<Label for="label">Name</Label>
 		<Input
 			id="label"
 			autocomplete="off"
@@ -34,12 +34,12 @@
 			placeholder="Server name" />
 	</div>
 	<div class="grid gap-1.5">
-		<Label for="url">URL</Label>
+		<Label for="url">Address</Label>
 		<Input
 			id="url"
 			autocomplete="off"
 			bind:value={url}
-			placeholder="URL or IP" />
+			placeholder="https://example.com" />
 	</div>
 	<div class="grid gap-1.5">
 		<Label for="notes">Notes <span class="text-muted-foreground text-xs">(optional)</span></Label>
@@ -63,7 +63,7 @@
 	<Button
 		type="submit"
 		onclick={onSubmit}
-		class="w-full">{mode === "add" ? "Add" : "Update"} Server</Button>
+		class="w-full">{mode === "add" ? "Add server" : "Save changes"}</Button>
 
 	{#if error}
 		<Alert.Root variant="destructive">

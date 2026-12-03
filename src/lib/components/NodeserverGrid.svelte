@@ -6,9 +6,8 @@
 	import { nodeservers, updateServer, type Nodeserver } from "$scripts/nodeservers.svelte.js";
 	import * as Sheet from "$ui/sheet/index.js";
 	import * as Empty from "$ui/empty/index.js";
-	import NodeServerForm from "$lib/components/NodeServerForm.svelte";
-
-	import { SquareDashedIcon } from "@lucide/svelte";
+	import NodeserverAdd from "$components/NodeserverAdd.svelte";
+	import NodeServerForm from "$components/NodeServerForm.svelte";
 
 	let editingServer = $state<Nodeserver | null>(null);
 	let isOpen = $state<boolean>(false);
@@ -57,26 +56,31 @@
 	}
 </script>
 
-<div class="relative mb-8 grid gap-3">
+<div class="mb-4 flex items-center justify-between gap-4">
+	<div>
+		<h2 class="text-foreground text-base font-semibold">Servers on this PC</h2>
+		<p class="text-muted-foreground text-sm">Needs Node.js 24 or newer, from nodejs.org.</p>
+	</div>
+	<NodeserverAdd />
+</div>
+
+<div class="relative grid gap-3">
 	{#if nodeservers.current.length}
 		{#each nodeservers.current as server (server.id)}
 			<div
 				transition:fly
-				animate:flip={{ duration: 500, delay: 200 }}>
+				animate:flip={{ duration: 250 }}>
 				<NodeserverCard
 					{server}
 					onEdit={openEditSheet} />
 			</div>
 		{/each}
 	{:else}
-		<Empty.Root class="border border-dashed">
+		<Empty.Root class="glass">
 			<Empty.Header>
-				<Empty.Media variant="icon">
-					<SquareDashedIcon />
-				</Empty.Media>
-				<Empty.Title>No Node Servers</Empty.Title>
+				<Empty.Title>No local servers yet</Empty.Title>
 				<Empty.Description>
-					There are no servers yet. Start by adding a new server.
+					Add your Foundry installation to run its server from here, without the Foundry app.
 				</Empty.Description>
 			</Empty.Header>
 		</Empty.Root>
@@ -86,7 +90,8 @@
 <Sheet.Root bind:open={isOpen}>
 	<Sheet.Content
 		side="right"
-		class="px-2 py-4">
+		class="overflow-y-auto px-5 py-5">
+		<Sheet.Title class="text-lg font-semibold">Edit local server</Sheet.Title>
 		<NodeServerForm
 			mode="edit"
 			bind:label

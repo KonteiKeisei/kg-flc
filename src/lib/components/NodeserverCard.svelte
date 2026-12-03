@@ -1,62 +1,84 @@
 <script lang="ts">
-	import { SettingsIcon, XIcon, ArrowUpToLineIcon } from "@lucide/svelte";
+	import { LogInIcon, PlayIcon, SquareIcon } from "@lucide/svelte";
 
 	import { Button } from "$ui/button/index.js";
 
-	import { deleteServer, type Nodeserver } from "$scripts/nodeservers.svelte.js";
-	import { nodeLauncher } from "$scripts/nodelauncher.svelte.js";
+	import ServerMenu from "$components/ServerMenu.svelte";
+	import ServerPlate from "$components/ServerPlate.svelte";
 
-	let { server, onEdit = $bindable((_server: Nodeserver) => {}) } = $props<{
+	import { deleteServer, type Nodeserver } from "$scripts/nodeservers.svelte.js";
+	import {
+		launchNodeserver,
+		nodeLauncher,
+		nodeStatus,
+		stopNodeserver
+	} from "$scripts/nodelauncher.svelte.js";
+	import { openWebview } from "$scripts/webview.svelte.js";
+
+	let { server, onEdit } = $props<{
 		server: Nodeserver;
-		onEdit?: (server: Nodeserver) => void;
+		onEdit: (server: Nodeserver) => void;
 	}>();
 
-	$effect.pre(() => {
-		if (!server) {
-			throw new Error("Node Server not found");
-		}
-	});
+	const running = $derived(nodeStatus.value.launched && nodeLauncher.value.id === server.id);
 
-	function handleDeleteServer() {
-		const result = deleteServer(server.id);
-
-		if (!result.success) {
-			console.error(result.error.message);
-		}
+	async function launch() {
+		nodeLauncher.value = { ...server };
+		await launchNodeserver();
 	}
 
-	async function handleLoadSettings() {
-		nodeLauncher.value = server;
+	async function remove() {
+		// Its Stop button goes away with it, so never leave it running.
+		if (running) await stopNodeserver();
+		deleteServer(server.id);
 	}
 </script>
 
-<div class="flex h-full w-full items-center">
-	<div class="grid gap-1">
-		<Button
-			onclick={() => onEdit(server)}
-			class="hover:text-primary"
-			size="icon"
-			variant="outline"
-			title="Edit Server"><SettingsIcon /></Button>
+<article class={["glass flex items-center gap-4 p-4", running && "glass-lit"]}>
+	<ServerPlate
+		label={server.label}
+		lit={running} />
 
-		<Button
-			onclick={handleDeleteServer}
-			class="hover:text-destructive"
-			variant="outline"
-			size="icon"
-			title="Delete Server"><XIcon /></Button>
-	</div>
-
-	<div class="bg-accent/50 ring-border mx-2 flex h-full w-full rounded-md px-4 py-3 ring-1">
-		<h1 class="my-auto overflow-hidden font-semibold text-nowrap text-ellipsis">
+	<div class="min-w-0 flex-1">
+		<h3 class="text-card-foreground truncate text-lg leading-tight font-semibold">
 			{server.label}
-		</h1>
+		</h3>
+		<p
+			class="text-muted-foreground truncate text-sm"
+			title={server.foundryPath}>
+			{server.foundryPath}
+		</p>
+		<p class="text-muted-foreground mt-1.5 flex items-center gap-x-4 text-sm">
+			<span class={["flex items-center gap-1.5 font-medium", running && "text-foreground"]}>
+				<span
+					class={[
+						"size-2 rounded-full",
+						running ? "bg-online shadow-[0_0_8px_var(--online)]" : "bg-muted-foreground"
+					]}></span>
+				{running ? "Running" : "Stopped"}
+			</span>
+			<span>Port {server.port}</span>
+		</p>
 	</div>
 
-	<Button
-		onclick={handleLoadSettings}
-		class="h-full w-16"
-		title="Load Server Settings">
-		<ArrowUpToLineIcon class="size-5" />
-	</Button>
-</div>
+	<ServerMenu
+		label={server.label}
+		onEdit={() => onEdit(server)}
+		onDelete={remove} />
+
+	{#if running}
+		<Button
+			variant="outline"
+			onclick={stopNodeserver}
+			class="h-11 gap-2 px-4 text-base"><SquareIcon class="size-4" />Stop</Button>
+		<Button
+			onclick={() => openWebview(`http://localhost:${server.port}`, server.id, server.label)}
+			class="h-11 gap-2 px-5 text-base"><LogInIcon class="size-5" />Join</Button>
+	{:else}
+		<Button
+			onclick={launch}
+			disabled={nodeStatus.value.launched}
+			title={nodeStatus.value.launched ? "Stop the running server first" : undefined}
+			class="h-11 gap-2 px-5 text-base"><PlayIcon class="size-5" />Launch</Button>
+	{/if}
+</article>

@@ -1,8 +1,7 @@
 <script lang="ts">
-	import { FileCodeCornerIcon, FileDownIcon, FileUpIcon } from "@lucide/svelte";
+	import { FileDownIcon, FileUpIcon } from "@lucide/svelte";
 
 	import * as Dialog from "$ui/dialog/index.js";
-	import * as Tooltip from "$ui/tooltip/index.js";
 	import * as Alert from "$ui/alert/index.js";
 	import { Button } from "$ui/button/index.js";
 
@@ -14,7 +13,8 @@
 		type ServerList
 	} from "$scripts/server-list.svelte.js";
 
-	let open = $state(false);
+	let { open = $bindable(false) } = $props<{ open?: boolean }>();
+
 	let step = $state<"choose" | "import">("choose");
 	let error = $state("");
 	let pending = $state<ServerList | null>(null);
@@ -23,11 +23,6 @@
 		step = "choose";
 		error = "";
 		pending = null;
-	}
-
-	function openDialog() {
-		reset();
-		open = true;
 	}
 
 	async function handleExport() {
@@ -70,22 +65,9 @@
 	}
 </script>
 
-<Tooltip.Root>
-	<Tooltip.Trigger>
-		<Button
-			onclick={openDialog}
-			variant="outline"
-			size="icon"
-			aria-label="Import/Export Servers">
-			<FileCodeCornerIcon class="block size-5" />
-		</Button>
-	</Tooltip.Trigger>
-	<Tooltip.Content>
-		<p class="font-semibold">Import/Export Servers</p>
-	</Tooltip.Content>
-</Tooltip.Root>
-
-<Dialog.Root bind:open>
+<Dialog.Root
+	bind:open
+	onOpenChange={(opened) => !opened && reset()}>
 	<Dialog.Content class="sm:max-w-md">
 		{#if step === "choose"}
 			<Dialog.Header>
@@ -100,7 +82,7 @@
 					onclick={handleImportPick}>
 					<span class="flex items-center gap-1"
 						><FileDownIcon class="block size-5" /> Import from JSON</span>
-					<span class="text-muted-foreground font-normal">Load servers from a file into FLC</span>
+					<span class="text-muted-foreground font-normal">Load servers from a file into KLC</span>
 				</Button>
 				<Button
 					variant="outline"

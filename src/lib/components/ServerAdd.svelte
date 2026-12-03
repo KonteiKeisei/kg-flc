@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { PlusIcon } from "@lucide/svelte";
+
 	import * as Sheet from "$ui/sheet/index.js";
 	import { buttonVariants } from "$ui/button/index.js";
 
@@ -33,11 +35,12 @@
 </script>
 
 <Sheet.Root bind:open>
-	<Sheet.Trigger class={buttonVariants({ variant: "outline", class: "bg-secondary/20 w-full" })}
-		>Add Server</Sheet.Trigger>
+	<Sheet.Trigger class={buttonVariants({ variant: "outline", size: "lg", class: "px-3" })}
+		><PlusIcon />Add server</Sheet.Trigger>
 	<Sheet.Content
 		side="right"
-		class="px-2 py-4">
+		class="overflow-y-auto px-5 py-5">
+		<Sheet.Title class="text-lg font-semibold">Add a server</Sheet.Title>
 		<ServerForm
 			mode="add"
 			bind:label

@@ -1,7 +1,7 @@
 {
-	"name": "flc",
-	"version": "8.0.0",
-	"description": "Foundry Lightweight Client",
+	"name": "klc",
+	"version": "1.0.0",
+	"description": "Keisei Lightweight Client",
 	"type": "module",
 	"scripts": {
 		"dev": "vite dev",

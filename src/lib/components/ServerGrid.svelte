@@ -7,9 +7,8 @@
 	import * as Sheet from "$ui/sheet/index.js";
 	import * as Empty from "$ui/empty/index.js";
 
-	import ServerForm from "$lib/components/ServerForm.svelte";
-
-	import { SquareDashedIcon } from "@lucide/svelte";
+	import ServerAdd from "$components/ServerAdd.svelte";
+	import ServerForm from "$components/ServerForm.svelte";
 
 	let editingServer = $state<Server | null>(null);
 	let isOpen = $state<boolean>(false);
@@ -49,26 +48,32 @@
 	}
 </script>
 
-<div class="relative mb-8 grid gap-3">
+<div class="mb-4 flex items-center justify-between">
+	<h2 class="text-foreground text-base font-semibold">Servers</h2>
+	<ServerAdd />
+</div>
+
+<div class="relative grid gap-3">
 	{#if servers.current.length}
 		{#each servers.current as server (server.id)}
 			<div
 				transition:fly
-				animate:flip={{ duration: 500, delay: 200 }}>
+				animate:flip={{ duration: 250 }}>
 				<ServerCard
 					{server}
 					onEdit={openEditSheet} />
 			</div>
 		{/each}
 	{:else}
-		<Empty.Root class="border border-dashed">
+		<Empty.Root class="glass">
 			<Empty.Header>
-				<Empty.Media variant="icon">
-					<SquareDashedIcon />
-				</Empty.Media>
-				<Empty.Title>No Servers</Empty.Title>
+				<img
+					src="/logo.png"
+					alt=""
+					class="mb-2 size-32" />
+				<Empty.Title>No servers yet</Empty.Title>
 				<Empty.Description>
-					There are no servers yet. Start by adding a new server.
+					Add the address your GM gave you, or your own server's, to join it from here.
 				</Empty.Description>
 			</Empty.Header>
 		</Empty.Root>
@@ -78,7 +83,8 @@
 <Sheet.Root bind:open={isOpen}>
 	<Sheet.Content
 		side="right"
-		class="px-2 py-4">
+		class="overflow-y-auto px-5 py-5">
+		<Sheet.Title class="text-lg font-semibold">Edit server</Sheet.Title>
 		<ServerForm
 			mode="edit"
 			bind:label

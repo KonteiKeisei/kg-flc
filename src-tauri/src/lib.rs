@@ -4,6 +4,8 @@ use tauri::{AppHandle, Manager};
 use tauri::WebviewWindow;
 use tauri_plugin_window_state::StateFlags;
 
+mod asset_cache;
+
 /// Script injected into every Foundry window (exact camera/mic selection, etc.).
 const FOUNDRY_INIT_JS: &str = include_str!("foundry_init.js");
 
@@ -21,6 +23,18 @@ fn read_text_file(path: String) -> Result<String, String> {
 #[tauri::command]
 fn write_text_file(path: String, contents: String) -> Result<(), String> {
     std::fs::write(&path, contents).map_err(|e| format!("Failed to write file: {e}"))
+}
+
+/// KG Realms map cache: files and bytes on disk.
+#[tauri::command]
+fn asset_cache_stats() -> (u64, u64) {
+    asset_cache::stats()
+}
+
+/// KG Realms map cache: empty it. Returns how many files were removed.
+#[tauri::command]
+fn asset_cache_clear() -> u64 {
+    asset_cache::clear()
 }
 
 #[tauri::command]
@@ -74,8 +88,106 @@ async fn open_webview(
 
     #[cfg(target_os = "windows")]
     allow_media_permissions(&window);
+    #[cfg(target_os = "windows")]
+    install_asset_cache(&window);
 
     Ok(())
+}
+
+/// KG Realms map tiles from KLC's own cache (asset_cache.rs): a tile KLC has is answered from disk;
+/// the rest go to the server as usual, and what comes back is kept once its checksum matches.
+#[cfg(target_os = "windows")]
+fn install_asset_cache(window: &WebviewWindow) {
+    use webview2_com::Microsoft::Web::WebView2::Win32::{
+        ICoreWebView2_2, COREWEBVIEW2_WEB_RESOURCE_CONTEXT_ALL,
+    };
+    use webview2_com::{
+        take_pwstr, WebResourceRequestedEventHandler, WebResourceResponseReceivedEventHandler,
+        WebResourceResponseViewGetContentCompletedHandler,
+    };
+    use windows::core::{Interface, HSTRING, PWSTR};
+    use windows::Win32::System::Com::IStream;
+    use windows::Win32::UI::Shell::SHCreateMemStream;
+
+    /// The whole content of a COM stream.
+    unsafe fn read_all(stream: &IStream) -> Vec<u8> {
+        let mut out = Vec::new();
+        let mut buf = vec![0u8; 64 * 1024];
+        loop {
+            let mut read = 0u32;
+            let hr = unsafe { stream.Read(buf.as_mut_ptr() as _, buf.len() as u32, Some(&mut read)) };
+            if hr.is_err() || read == 0 {
+                break;
+            }
+            out.extend_from_slice(&buf[..read as usize]);
+        }
+        out
+    }
+
+    let _ = window.with_webview(|webview| unsafe {
+        let Ok(core) = webview.controller().CoreWebView2() else { return };
+        let Ok(env) = core.cast::<ICoreWebView2_2>().and_then(|c| c.Environment()) else { return };
+
+        // Answer tile requests KLC can serve from disk.
+        let _ = core.AddWebResourceRequestedFilter(&HSTRING::from("*/assets/terrain/*.ktx2*"), COREWEBVIEW2_WEB_RESOURCE_CONTEXT_ALL);
+        let requested = WebResourceRequestedEventHandler::create(Box::new(move |_, args| {
+            let Some(args) = args else { return Ok(()) };
+            let mut uri = PWSTR::null();
+            args.Request()?.Uri(&mut uri)?;
+            let uri = take_pwstr(uri);
+            if !asset_cache::is_tile(&uri) {
+                return Ok(());
+            }
+            let Some(bytes) = asset_cache::lookup(&uri) else { return Ok(()) };
+            let Some(stream) = SHCreateMemStream(Some(&bytes)) else { return Ok(()) };
+            let headers = HSTRING::from(format!(
+                "Content-Type: application/octet-stream\r\nContent-Length: {}\r\nCache-Control: no-cache\r\nX-KLC-Cache: hit",
+                bytes.len()
+            ));
+            let response = env.CreateWebResourceResponse(&stream, 200, &HSTRING::from("OK"), &headers)?;
+            args.SetResponse(&response)?;
+            Ok(())
+        }));
+        let mut token = Default::default();
+        let _ = core.add_WebResourceRequested(&requested, &mut token);
+
+        // Learn manifests and keep tiles as the game receives them from the server.
+        let received = WebResourceResponseReceivedEventHandler::create(Box::new(|_, args| {
+            let Some(args) = args else { return Ok(()) };
+            let mut uri = PWSTR::null();
+            args.Request()?.Uri(&mut uri)?;
+            let uri = take_pwstr(uri);
+            let tile = asset_cache::is_tile(&uri);
+            if !tile && !asset_cache::is_manifest(&uri) {
+                return Ok(());
+            }
+            let response = args.Response()?;
+            let mut status = 0;
+            response.StatusCode(&mut status)?;
+            if status != 200 {
+                return Ok(());
+            }
+            let done = WebResourceResponseViewGetContentCompletedHandler::create(Box::new(move |hr, stream| {
+                if hr.is_err() {
+                    return Ok(());
+                }
+                let Some(stream) = stream else { return Ok(()) };
+                let bytes = read_all(&stream);
+                if tile {
+                    asset_cache::store(&uri, &bytes);
+                } else {
+                    asset_cache::learn_manifest(&uri, &bytes);
+                }
+                Ok(())
+            }));
+            let _ = response.GetContent(&done);
+            Ok(())
+        }));
+        let mut token = Default::default();
+        if let Ok(core2) = core.cast::<ICoreWebView2_2>() {
+            let _ = core2.add_WebResourceResponseReceived(&received, &mut token);
+        }
+    });
 }
 
 /// Auto-allow camera and microphone in Foundry windows so A/V never waits on a
@@ -167,13 +279,23 @@ pub fn run() {
         .plugin(tauri_plugin_store::Builder::new().build())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_shell::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(
             tauri_plugin_window_state::Builder::new()
                 .with_state_flags(foundry_state_flags())
                 .build(),
         )
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
+        .setup(|app| {
+            // KG Realms map cache, in KLC's own app data: it persists across restarts and updates.
+            if let Ok(dir) = app.path().app_local_data_dir() {
+                asset_cache::init(dir.join("map-cache"));
+            }
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
+            asset_cache_stats,
+            asset_cache_clear,
             open_webview,
             read_text_file,
             write_text_file
