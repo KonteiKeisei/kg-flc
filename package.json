@@ -1,6 +1,6 @@
 {
 	"name": "klc",
-	"version": "1.0.1",
+	"version": "1.1.0",
 	"description": "Keisei Lightweight Client",
 	"type": "module",
 	"scripts": {

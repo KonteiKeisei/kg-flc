@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## KLC 1.1.0
+
+- **Separate map caches.** Map cache in the bottom bar shows KG Realms and KG Cities on their own, each with its size and its own Clear. The number in the bar is the total.
+- KG Cities maps are listed per server. Their size is updated, and can be cleared, while that server is open. This needs KG Cities 0.17.10 or newer on the server.
+
 ## KLC 1.0.1
 
 - The map cache size in the bottom bar keeps up as maps load. It used to show the size from when KLC opened until you clicked it.

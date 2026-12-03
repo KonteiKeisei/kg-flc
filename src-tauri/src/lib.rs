@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use tauri::webview::{NewWindowResponse, WebviewWindowBuilder};
 use tauri::{AppHandle, Manager};
 #[cfg(target_os = "windows")]
@@ -5,6 +6,7 @@ use tauri::WebviewWindow;
 use tauri_plugin_window_state::StateFlags;
 
 mod asset_cache;
+mod city_cache;
 
 /// Script injected into every Foundry window (exact camera/mic selection, etc.).
 const FOUNDRY_INIT_JS: &str = include_str!("foundry_init.js");
@@ -37,6 +39,22 @@ fn asset_cache_clear() -> u64 {
     asset_cache::clear()
 }
 
+/// KG Cities map cache: its size per server open now, by server address.
+#[tauri::command]
+async fn city_cache_sizes(app: AppHandle) -> Result<HashMap<String, city_cache::Size>, String> {
+    tauri::async_runtime::spawn_blocking(move || city_cache::sizes(&app))
+        .await
+        .map_err(|e| e.to_string())
+}
+
+/// KG Cities map cache: empty it for one server, which has to be open.
+#[tauri::command]
+async fn city_cache_clear(app: AppHandle, origin: String) -> Result<city_cache::Size, String> {
+    tauri::async_runtime::spawn_blocking(move || city_cache::clear(&app, &origin))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
 #[tauri::command]
 async fn open_webview(
     app: AppHandle,
@@ -54,6 +72,8 @@ async fn open_webview(
         let random_number = rand::random::<u32>() % 1000000;
         new_id = format!("foundry{}{}", sanitized_id, random_number);
     }
+
+    city_cache::opened(&new_id, incognito);
 
     let window = WebviewWindowBuilder::new(
         &app,
@@ -296,6 +316,8 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             asset_cache_stats,
             asset_cache_clear,
+            city_cache_sizes,
+            city_cache_clear,
             open_webview,
             read_text_file,
             write_text_file

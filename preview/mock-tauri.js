@@ -27,12 +27,17 @@ if (!window.__TAURI_INTERNALS__) {
 	const stores = {
 		"servers.json": { servers: scene === "empty" ? [] : scene === "many" ? many : one },
 		"nodeservers.json": { nodeservers: scene === "empty" ? [] : local },
-		"settings.json": { incognito: false }
+		"settings.json": {
+			incognito: false,
+			cityMapCache:
+				scene === "many" ? { "https://friday.example.com": { bytes: 12e6, pieces: 90 } } : {}
+		}
 	};
 	const rids = [];
 	const callbacks = new Map();
 	let nextId = 1;
 	let tiles = 0;
+	let cities = { bytes: 31 * 1048576, pieces: 412 };
 	const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 	const commands = {
@@ -44,7 +49,12 @@ if (!window.__TAURI_INTERNALS__) {
 		"plugin:store|set": ({ rid, key, value }) => void ((stores[rids[rid]] ??= {})[key] = value),
 		"plugin:app|version": () => "1.0.0",
 		"asset_cache_stats": () => [(tiles += 40), tiles * 120000],
-		"asset_cache_clear": () => 1204,
+		"asset_cache_clear": () => (tiles = 0),
+		"city_cache_sizes": () => (scene === "empty" ? {} : { "https://play.example.com": cities }),
+		"city_cache_clear": async () => {
+			await wait(800);
+			return (cities = { bytes: 0, pieces: 0 });
+		},
 		"plugin:updater|check": async () => {
 			await wait(600);
 			if (scene !== "update") return null;

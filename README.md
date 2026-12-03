@@ -23,7 +23,7 @@ KLC looks for a newer release when it opens and every six hours after that. It o
 - **Cameras and microphones:** the device chosen in Foundry is the one that is used. Chromium can otherwise swap a virtual camera for the physical one.
 - **Full speed in the background:** Foundry keeps running when its window is covered or minimized, for stream capture and second monitors.
 - **Window memory:** each Foundry window opens where you left it.
-- **Map cache:** map tiles from the KG Realms module are kept on your PC, so they load from there instead of the server.
+- **Map cache:** maps from the KG Realms and KG Cities modules are kept on your PC, so they load from there instead of the server. KLC shows how much each one takes and can clear it.
 
 Everything is stored on your PC, and KLC has no analytics.
 
