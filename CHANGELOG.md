@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## KLC 1.0.1
+
+- The map cache size in the bottom bar keeps up as maps load. It used to show the size from when KLC opened until you clicked it.
+
 ## KLC 1.0.0
 
 KG FLC is now KLC, the Keisei Lightweight Client. It replaces an installed FLC or KG FLC and keeps its servers, logins, settings and map cache.

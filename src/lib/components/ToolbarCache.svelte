@@ -22,7 +22,16 @@
 		}
 	}
 
-	refresh();
+	// The cache fills while a map loads in a Foundry window, so keep the size here current.
+	$effect(() => {
+		refresh();
+		const timer = setInterval(() => document.hidden || refresh(), 5000);
+		window.addEventListener("focus", refresh);
+		return () => {
+			clearInterval(timer);
+			window.removeEventListener("focus", refresh);
+		};
+	});
 
 	async function clear() {
 		busy = true;

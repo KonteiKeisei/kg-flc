@@ -32,6 +32,7 @@ if (!window.__TAURI_INTERNALS__) {
 	const rids = [];
 	const callbacks = new Map();
 	let nextId = 1;
+	let tiles = 0;
 	const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 	const commands = {
@@ -42,7 +43,7 @@ if (!window.__TAURI_INTERNALS__) {
 		},
 		"plugin:store|set": ({ rid, key, value }) => void ((stores[rids[rid]] ??= {})[key] = value),
 		"plugin:app|version": () => "1.0.0",
-		"asset_cache_stats": () => [1204, 138 * 1048576],
+		"asset_cache_stats": () => [(tiles += 40), tiles * 120000],
 		"asset_cache_clear": () => 1204,
 		"plugin:updater|check": async () => {
 			await wait(600);
